@@ -1,21 +1,20 @@
-import React, { Component } from 'react';
-import Header from './components/header/header';
-import About from './components/about/about';
-import Resume from './components/resume/resume';
-import Portfolio from './components/portfolio/portfolio';
-import Footer from './components/footer/footer';
-import resumeData from './resumeData';
-class App extends Component {
-  render() {
-    return (
-      <div className="App">
-        <Header resumeData={resumeData}/>
-        <About />
-        <Resume />
-        <Portfolio />
-        <Footer />
-      </div>
-    );
-  }
+import React, { useEffect, useState } from "react";
+import GraphPage from "./graph/GraphPage";
+import { BlogIndex, BlogPost } from "./blog/Blog";
+
+// Hash routing (#/blog, #/blog/<slug>) so GitHub Pages serves every route from index.html with no server config.
+const useHash = () => {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const on = () => { setHash(window.location.hash); window.scrollTo(0, 0); };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return hash.replace(/^#\/?/, "");
+};
+
+export default function App() {
+  const route = useHash().split("/");
+  if (route[0] === "blog") return route[1] ? <BlogPost slug={route[1]} /> : <BlogIndex />;
+  return <GraphPage />;
 }
-export default App;
